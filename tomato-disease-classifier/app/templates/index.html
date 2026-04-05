@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tomato Disease Detector</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="page">
+        <section class="card">
+            <h1>Classification des maladies de feuilles de tomates</h1>
+            <p class="subtitle">Chargez une image pour identifier Healthy, Early Blight ou Late Blight.</p>
+
+            {% with messages = get_flashed_messages() %}
+            {% if messages %}
+            <div class="alert">{{ messages[0] }}</div>
+            {% endif %}
+            {% endwith %}
+
+            <form id="upload-form" action="{{ url_for('main.predict') }}" method="post" enctype="multipart/form-data">
+                <input
+                    type="file"
+                    id="image"
+                    name="image"
+                    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                    hidden
+                    required
+                >
+
+                <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Ajouter une image">
+                    <div class="drop-badge">+</div>
+                    <p class="drop-title">Glissez-deposez votre image ici</p>
+                    <p class="drop-text">ou cliquez pour selectionner un fichier</p>
+                    <p class="drop-text subtle">Formats: JPG, JPEG, PNG, WEBP</p>
+                </div>
+
+                <div id="preview" class="preview hidden">
+                    <img id="preview-img" alt="Previsualisation">
+                    <p id="preview-name"></p>
+                </div>
+
+                <button id="submit-btn" class="btn-primary" type="submit" disabled>Analyser</button>
+            </form>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            const dropZone = document.getElementById("drop-zone");
+            const input = document.getElementById("image");
+            const preview = document.getElementById("preview");
+            const previewImg = document.getElementById("preview-img");
+            const previewName = document.getElementById("preview-name");
+            const submitBtn = document.getElementById("submit-btn");
+
+            const mimeAllowed = new Set(["image/jpeg", "image/png", "image/webp"]);
+            const extAllowed = [".jpg", ".jpeg", ".png", ".webp"];
+
+            function isAllowed(file) {
+                if (!file) {
+                    return false;
+                }
+                if (mimeAllowed.has(file.type)) {
+                    return true;
+                }
+                const lower = file.name.toLowerCase();
+                return extAllowed.some((ext) => lower.endsWith(ext));
+            }
+
+            function setSelectedFile(file) {
+                if (!file || !isAllowed(file)) {
+                    alert("Format non supporte. Utilisez JPG, JPEG, PNG ou WEBP.");
+                    input.value = "";
+                    preview.classList.add("hidden");
+                    submitBtn.disabled = true;
+                    return;
+                }
+
+                const transfer = new DataTransfer();
+                transfer.items.add(file);
+                input.files = transfer.files;
+
+                const reader = new FileReader();
+                reader.onload = function (event) {
+                    previewImg.src = event.target.result;
+                    previewName.textContent = file.name;
+                    preview.classList.remove("hidden");
+                    submitBtn.disabled = false;
+                };
+                reader.readAsDataURL(file);
+            }
+
+            dropZone.addEventListener("click", function () {
+                input.click();
+            });
+
+            dropZone.addEventListener("keydown", function (event) {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    input.click();
+                }
+            });
+
+            input.addEventListener("change", function (event) {
+                const [file] = event.target.files;
+                setSelectedFile(file);
+            });
+
+            ["dragenter", "dragover"].forEach(function (name) {
+                dropZone.addEventListener(name, function (event) {
+                    event.preventDefault();
+                    dropZone.classList.add("dragover");
+                });
+            });
+
+            ["dragleave", "drop"].forEach(function (name) {
+                dropZone.addEventListener(name, function (event) {
+                    event.preventDefault();
+                    dropZone.classList.remove("dragover");
+                });
+            });
+
+            dropZone.addEventListener("drop", function (event) {
+                const [file] = event.dataTransfer.files;
+                setSelectedFile(file);
+            });
+        })();
+    </script>
+</body>
+</html>

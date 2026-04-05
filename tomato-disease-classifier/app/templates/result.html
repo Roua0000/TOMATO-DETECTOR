@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Resultat de prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="page">
+        <section class="card result-card">
+            <h1>Resultat de l'analyse</h1>
+
+            <div class="result-grid">
+                <div class="result-image">
+                    <img src="{{ url_for('static', filename='uploads/' + filename) }}" alt="Image analysee">
+                </div>
+
+                <div class="result-summary">
+                    <div
+                        class="status-badge {% if not is_uncertain %}{{ tone }}{% endif %}"
+                        {% if is_uncertain %}style="background:#f3f4f6;border-color:#d1d5db;"{% endif %}
+                    >
+                        <span
+                            class="status-icon"
+                            {% if is_uncertain %}style="background:#6b7280;"{% endif %}
+                        >{{ icon }}</span>
+                        <div>
+                            <p class="status-title">{{ predicted_label }}</p>
+                            <p class="status-message">{{ message }}</p>
+                        </div>
+                    </div>
+
+                    <div class="confidence-block">
+                        <div class="line-between">
+                            <span>Confiance</span>
+                            <strong>{{ '%.2f'|format(confidence) }}%</strong>
+                        </div>
+                        <div class="progress">
+                            <div
+                                class="progress-fill {% if is_uncertain %}neutral{% else %}{{ tone }}{% endif %}"
+                                style="width: {{ '%.2f'|format(confidence) }}%;"
+                            ></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h2>Probabilites par classe</h2>
+            {% for item in probabilities %}
+            <div class="line-between">
+                <span>{{ item.label }}</span>
+                <span>{{ '%.2f'|format(item.value) }}%</span>
+            </div>
+            <div class="progress progress-small">
+                <div
+                    class="progress-fill {% if is_uncertain %}neutral{% elif item.name == predicted_class %}{{ tone }}{% else %}neutral{% endif %}"
+                    style="width: {{ '%.2f'|format(item.value) }}%;"
+                ></div>
+            </div>
+            {% endfor %}
+
+            <a class="btn-secondary" href="{{ url_for('main.index') }}">Analyser une autre image</a>
+        </section>
+    </main>
+</body>
+</html>

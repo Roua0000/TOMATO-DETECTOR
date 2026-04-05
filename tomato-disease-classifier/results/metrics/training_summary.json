@@ -1,0 +1,24 @@
+{
+  "class_names": [
+    "Healthy",
+    "Early_Blight",
+    "Late_Blight"
+  ],
+  "trained_models": [
+    "mobilenet"
+  ],
+  "cnn": null,
+  "mobilenet": {
+    "model_name": "mobilenet",
+    "test_loss": 0.16656844317913055,
+    "test_accuracy": 0.9388889074325562,
+    "best_model_path": "models/mobilenet_best.h5",
+    "final_model_path": "models/mobilenet_final.h5",
+    "history_path": "results\\metrics\\mobilenet_history.json",
+    "curves_path": "results\\plots\\mobilenet_training_curves.png",
+    "fine_tuned": false,
+    "fine_tune_epochs": 0
+  },
+  "best_model": "mobilenet",
+  "best_model_path": "models/mobilenet_best.h5"
+}
